@@ -49,6 +49,10 @@ func NewContextWithConfig(config ContextConfig) Context {
 	return Context(C.mlirContextCreate())
 }
 
+func WrapExternalContext(pointer unsafe.Pointer) Context {
+	return Context(C.MlirContext{ptr: pointer})
+}
+
 func (c Context) Raw() C.MlirContext  { return C.MlirContext(c) }
 func (c Context) Ptr() unsafe.Pointer { return unsafe.Pointer(c.Raw().ptr) }
 func (c Context) IsNull() bool        { return bool(C.mlirContextIsNull(c.Raw())) }
@@ -441,6 +445,10 @@ func NewModuleFromOperation(op Operation) Module {
 	return Module(C.mlirModuleFromOperation(op.Raw()))
 }
 
+func WrapExternalModule(pointer unsafe.Pointer) Module {
+	return Module(C.MlirModule{ptr: pointer})
+}
+
 func (m Module) Raw() C.MlirModule       { return C.MlirModule(m) }
 func (m Module) Ptr() unsafe.Pointer     { return unsafe.Pointer(m.Raw().ptr) }
 func (m Module) IsNull() bool            { return bool(C.mlirModuleIsNull(m.Raw())) }
@@ -472,9 +480,10 @@ func (s *OperationState) AddResults(results ...TypeLike) *OperationState {
 	return s
 }
 
-func (s *OperationState) AddOperands(operands ...Value) *OperationState {
+func (s *OperationState) AddOperands(operands ...ValueLike) *OperationState {
 	if len(operands) > 0 {
-		C.mlirOperationStateAddOperands(s.Raw(), C.intptr_t(len(operands)), (*C.MlirValue)(&operands[0]))
+		rawValues := UnwrapValueSlice(operands)
+		C.mlirOperationStateAddOperands(s.Raw(), C.intptr_t(len(operands)), (*C.MlirValue)(&rawValues[0]))
 	}
 	return s
 }

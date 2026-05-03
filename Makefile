@@ -1,43 +1,61 @@
-ROOT_DIR:=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
+ROOT_DIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
+# ----------------------------------------------------------------------------
+# Linker selection
+#
+# Default to plain `ld`. Override on the command line for faster links:
+#   make LD=lld build      # LLVM lld (~10-20x faster than GNU ld for MLIR)
+#   make LD=mold build     # mold (often another 2-3x faster than lld)
+#
+# Passed to the C compiler driver as -fuse-ld=$(LD), which is what Go invokes
+# for the final link step of CGo binaries with -linkmode external.
+# ----------------------------------------------------------------------------
+LD ?= ld
+APP_LDFLAGS += -fuse-ld=$(LD)
+
+# ----------------------------------------------------------------------------
+# Platform
+# ----------------------------------------------------------------------------
 ifeq ($(OS),Windows_NT)
-	EXECUTABLE_POSTFIX=.exe
-	CGO_LDFLAGS += -lole32 -luuid -lpsapi -lshell32 -ladvapi32 -lntdll
+	EXECUTABLE_POSTFIX := .exe
+	APP_LDFLAGS += -lole32 -luuid -lpsapi -lshell32 -ladvapi32 -lntdll
 	CMAKE_CXX_FLAGS += -pthread -femulated-tls
 	CMAKE_CXX_STANDARD_LIBRARIES += -lpthread
 	CLANG_TARGET := x86_64-pc-windows-gnu
-	CC ?= clang
+	CC  ?= clang
 	CXX ?= clang++
 	# NOTE: ld should be replaced with ld.lld directly on Windows since Go is dumb.
 else
-	CGO_LDFLAGS += -fuse-ld=lld -lrt -ldl -lpthread -lm -lz -ltinfo -lzstd
+	APP_LDFLAGS += -lrt -ldl -lpthread -lm -lz -ltinfo -lzstd
 endif
 
-LLVM_SRC_DIR=$(ROOT_DIR)/thirdparty/llvm-project
-#LLVM_BUILD_DIR=$(ROOT_DIR)/build/$(CMAKE_BUILD_TYPE)/llvm-build
-LLVM_BUILD_DIR=/home/waj334/Projects/sigo/build/Debug/llvm-build
-LLVM_CMAKE_CACHE=$(LLVM_BUILD_DIR)/CMakeCache.txt
-LLVM_CONFIG_EXECUTABLE=${LLVM_BUILD_DIR}/bin/llvm-config$(EXECUTABLE_POSTFIX)
-LLVM_BUILD_COMPONENTS := ARM AVR RISCV
-LLVM_COMPONENTS := ARM AVR RISCV passes
+# Default in-tree LLVM source location (only used if the developer has one)
+LLVM_SRC_DIR ?= $(ROOT_DIR)/thirdparty/llvm-project
 
-# Build a semicolon separated list that CMake can accept
-CMAKE_LLVM_COMPONENTS :=
-$(foreach item, $(LLVM_BUILD_COMPONENTS),$(if $(CMAKE_LLVM_COMPONENTS),$(eval CMAKE_LLVM_COMPONENTS := $(CMAKE_LLVM_COMPONENTS);))$(eval CMAKE_LLVM_COMPONENTS := $(CMAKE_LLVM_COMPONENTS)$(strip $(item))))
+# ----------------------------------------------------------------------------
+# Pull in toolchain plumbing
+# ----------------------------------------------------------------------------
+include $(ROOT_DIR)/llvm.mk
+include $(ROOT_DIR)/mlir.mk
 
-# Determine build flags required by LLVM
-CGO_LDFLAGS += -Wl,--gc-sections $(shell ${LLVM_CONFIG_EXECUTABLE} --ldflags) -Wl,--start-group $(shell ${LLVM_CONFIG_EXECUTABLE} --libs ${LLVM_COMPONENTS}) -Wl,--end-group
-CGO_CFLAGS += -fPIC -ffunction-sections -fdata-sections $(shell ${LLVM_CONFIG_EXECUTABLE} --cflags)
+# ----------------------------------------------------------------------------
+# Compose final CGo flags
+# ----------------------------------------------------------------------------
+CGO_CFLAGS  += -fPIC -ffunction-sections -fdata-sections \
+	$(LLVM_CFLAGS) $(MLIR_CFLAGS)
 
-# Add LLVM includes
-CGO_CFLAGS += -I$(LLVM_SRC_DIR)/llvm/include
-CGO_CFLAGS += -I${LLVM_BUILD_DIR}/tools/mlir/include
+CGO_LDFLAGS += -Wl,--gc-sections \
+	$(MLIR_LDFLAGS) $(LLVM_LDFLAGS) $(APP_LDFLAGS)
 
-# Add MLIR includes
-CGO_CFLAGS += -I$(LLVM_SRC_DIR)/mlir/include
+# ----------------------------------------------------------------------------
+# Targets
+# ----------------------------------------------------------------------------
+.PHONY: build example-minimal
 
 build:
 	CGO_CFLAGS="$(CGO_CFLAGS)" CGO_LDFLAGS="$(CGO_LDFLAGS)" go build ./mlir
 
 example-minimal:
-	CGO_CFLAGS="$(CGO_CFLAGS)" CGO_LDFLAGS="$(CGO_LDFLAGS)" go build -gcflags "all=-N -l" -ldflags="-linkmode external" -o ./bin/example-minimal ./examples/minimal
+	CGO_CFLAGS="$(CGO_CFLAGS)" CGO_LDFLAGS="$(CGO_LDFLAGS)" \
+		go build -gcflags "all=-N -l" -ldflags="-linkmode external" \
+		-o ./bin/example-minimal$(EXECUTABLE_POSTFIX) ./examples/minimal

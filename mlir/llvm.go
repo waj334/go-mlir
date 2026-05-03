@@ -85,9 +85,16 @@ func NewLLVMDICompileUnitAttr(
 	producer StringAttr,
 	isOptimized bool,
 	emissionKind LLVMDIEmissionKind,
+	isDebugInfoForProfiling bool,
 	nameTableKind LLVMDINameTableKind,
 	splitDebugFilename StringAttr,
+	importedEntities []AttributeLike,
 ) LLVMDICompileUnitAttr {
+	var _importedEntities *C.MlirAttribute
+	if len(importedEntities) > 0 {
+		_importedEntities = &UnwrapAttributeSlice(importedEntities)[0]
+	}
+
 	return LLVMDICompileUnitAttr{baseAttribute: baseAttribute(C.mlirLLVMDICompileUnitAttrGet(
 		ctx.Raw(),
 		id.Raw(),
@@ -96,8 +103,11 @@ func NewLLVMDICompileUnitAttr(
 		producer.Raw(),
 		C.bool(isOptimized),
 		C.MlirLLVMDIEmissionKind(emissionKind),
+		C.bool(isDebugInfoForProfiling),
 		C.MlirLLVMDINameTableKind(nameTableKind),
 		splitDebugFilename.Raw(),
+		C.intptr_t(len(importedEntities)),
+		_importedEntities,
 	))}
 }
 

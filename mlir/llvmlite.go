@@ -425,6 +425,9 @@ func (l LLVMValueRef) SetGlobalConstant(value bool) {
 }
 
 func (l LLVMValueRef) IsNull() bool {
+	if l.Ptr() == nil {
+		return true
+	}
 	return C.LLVMIsNull(l.C) != 0
 }
 

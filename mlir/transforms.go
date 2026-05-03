@@ -18,19 +18,19 @@ func NewTransformsBubbleDownMemorySpaceCasts() Pass {
 }
 
 func RegisterTransformsCSE() {
-	C.mlirRegisterTransformsCSE()
+	C.mlirRegisterTransformsCSEPass()
 }
 
 func NewTransformsCSE() Pass {
-	return Pass(C.mlirCreateTransformsCSE())
+	return Pass(C.mlirCreateTransformsCSEPass())
 }
 
 func RegisterTransformsCanonicalizer() {
-	C.mlirRegisterTransformsCanonicalizer()
+	C.mlirRegisterTransformsCanonicalizerPass()
 }
 
 func NewTransformsCanonicalizer() Pass {
-	return Pass(C.mlirCreateTransformsCanonicalizer())
+	return Pass(C.mlirCreateTransformsCanonicalizerPass())
 }
 
 func RegisterTransformsCompositeFixedPointPass() {
@@ -42,27 +42,27 @@ func NewTransformsCompositeFixedPointPass() Pass {
 }
 
 func RegisterTransformsControlFlowSink() {
-	C.mlirRegisterTransformsControlFlowSink()
+	C.mlirRegisterTransformsControlFlowSinkPass()
 }
 
 func NewTransformsControlFlowSink() Pass {
-	return Pass(C.mlirCreateTransformsControlFlowSink())
+	return Pass(C.mlirCreateTransformsControlFlowSinkPass())
 }
 
 func RegisterTransformsGenerateRuntimeVerification() {
-	C.mlirRegisterTransformsGenerateRuntimeVerification()
+	C.mlirRegisterTransformsGenerateRuntimeVerificationPass()
 }
 
 func NewTransformsGenerateRuntimeVerification() Pass {
-	return Pass(C.mlirCreateTransformsGenerateRuntimeVerification())
+	return Pass(C.mlirCreateTransformsGenerateRuntimeVerificationPass())
 }
 
 func RegisterTransformsInliner() {
-	C.mlirRegisterTransformsInliner()
+	C.mlirRegisterTransformsInlinerPass()
 }
 
 func NewTransformsInliner() Pass {
-	return Pass(C.mlirCreateTransformsInliner())
+	return Pass(C.mlirCreateTransformsInlinerPass())
 }
 
 func RegisterTransformsLocationSnapshot() {
@@ -74,19 +74,19 @@ func NewTransformsLocationSnapshot() Pass {
 }
 
 func RegisterTransformsLoopInvariantCodeMotion() {
-	C.mlirRegisterTransformsLoopInvariantCodeMotion()
+	C.mlirRegisterTransformsLoopInvariantCodeMotionPass()
 }
 
 func NewTransformsLoopInvariantCodeMotion() Pass {
-	return Pass(C.mlirCreateTransformsLoopInvariantCodeMotion())
+	return Pass(C.mlirCreateTransformsLoopInvariantCodeMotionPass())
 }
 
 func RegisterTransformsLoopInvariantSubsetHoisting() {
-	C.mlirRegisterTransformsLoopInvariantSubsetHoisting()
+	C.mlirRegisterTransformsLoopInvariantSubsetHoistingPass()
 }
 
 func NewTransformsLoopInvariantSubsetHoisting() Pass {
-	return Pass(C.mlirCreateTransformsLoopInvariantSubsetHoisting())
+	return Pass(C.mlirCreateTransformsLoopInvariantSubsetHoistingPass())
 }
 
 func RegisterTransformsMem2Reg() {
@@ -106,27 +106,27 @@ func NewTransformsPrintIRPass() Pass {
 }
 
 func RegisterTransformsPrintOpStats() {
-	C.mlirRegisterTransformsPrintOpStats()
+	C.mlirRegisterTransformsPrintOpStatsPass()
 }
 
 func NewTransformsPrintOpStats() Pass {
-	return Pass(C.mlirCreateTransformsPrintOpStats())
+	return Pass(C.mlirCreateTransformsPrintOpStatsPass())
 }
 
 func RegisterTransformsRemoveDeadValues() {
-	C.mlirRegisterTransformsRemoveDeadValues()
+	C.mlirRegisterTransformsRemoveDeadValuesPass()
 }
 
 func NewTransformsRemoveDeadValues() Pass {
-	return Pass(C.mlirCreateTransformsRemoveDeadValues())
+	return Pass(C.mlirCreateTransformsRemoveDeadValuesPass())
 }
 
 func RegisterTransformsSCCP() {
-	C.mlirRegisterTransformsSCCP()
+	C.mlirRegisterTransformsSCCPPass()
 }
 
 func NewTransformsSCCP() Pass {
-	return Pass(C.mlirCreateTransformsSCCP())
+	return Pass(C.mlirCreateTransformsSCCPPass())
 }
 
 func RegisterTransformsSROA() {
@@ -138,41 +138,41 @@ func NewTransformsSROA() Pass {
 }
 
 func RegisterTransformsStripDebugInfo() {
-	C.mlirRegisterTransformsStripDebugInfo()
+	C.mlirRegisterTransformsStripDebugInfoPass()
 }
 
 func NewTransformsStripDebugInfo() Pass {
-	return Pass(C.mlirCreateTransformsStripDebugInfo())
+	return Pass(C.mlirCreateTransformsStripDebugInfoPass())
 }
 
 func RegisterTransformsSymbolDCE() {
-	C.mlirRegisterTransformsSymbolDCE()
+	C.mlirRegisterTransformsSymbolDCEPass()
 }
 
 func NewTransformsSymbolDCE() Pass {
-	return Pass(C.mlirCreateTransformsSymbolDCE())
+	return Pass(C.mlirCreateTransformsSymbolDCEPass())
 }
 
 func RegisterTransformsSymbolPrivatize() {
-	C.mlirRegisterTransformsSymbolPrivatize()
+	C.mlirRegisterTransformsSymbolPrivatizePass()
 }
 
 func NewTransformsSymbolPrivatize() Pass {
-	return Pass(C.mlirCreateTransformsSymbolPrivatize())
+	return Pass(C.mlirCreateTransformsSymbolPrivatizePass())
 }
 
 func RegisterTransformsTopologicalSort() {
-	C.mlirRegisterTransformsTopologicalSort()
+	C.mlirRegisterTransformsTopologicalSortPass()
 }
 
 func NewTransformsTopologicalSort() Pass {
-	return Pass(C.mlirCreateTransformsTopologicalSort())
+	return Pass(C.mlirCreateTransformsTopologicalSortPass())
 }
 
 func RegisterTransformsViewOpGraph() {
-	C.mlirRegisterTransformsViewOpGraph()
+	C.mlirRegisterTransformsViewOpGraphPass()
 }
 
 func NewTransformsViewOpGraph() Pass {
-	return Pass(C.mlirCreateTransformsViewOpGraph())
+	return Pass(C.mlirCreateTransformsViewOpGraphPass())
 }

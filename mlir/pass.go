@@ -42,6 +42,7 @@ func NewPassManagerOnOperation(ctx Context, anchorOp string) PassManager {
 }
 
 func (pm PassManager) Raw() C.MlirPassManager { return C.MlirPassManager(pm) }
+func (pm PassManager) Ptr() unsafe.Pointer    { return unsafe.Pointer(pm.Raw().ptr) }
 func (pm PassManager) IsNull() bool           { return bool(C.mlirPassManagerIsNull(pm.Raw())) }
 func (pm PassManager) Destroy()               { C.mlirPassManagerDestroy(pm.Raw()) }
 func (pm PassManager) AsOpPassManager() OpPassManager {
@@ -120,6 +121,7 @@ func (pm PassManager) AddOwnedPass(pass Pass) PassManager {
 type OpPassManager C.MlirOpPassManager
 
 func (opm OpPassManager) Raw() C.MlirOpPassManager { return C.MlirOpPassManager(opm) }
+func (opm OpPassManager) Ptr() unsafe.Pointer      { return unsafe.Pointer(opm.Raw().ptr) }
 func (opm OpPassManager) NestedUnder(opName string) OpPassManager {
 	refOpName := NewStringRef(opName)
 	defer refOpName.Destroy()
