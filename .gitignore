@@ -34,3 +34,6 @@ go.work.sum
 /tmp/
 /temp/
 
+
+# Build artifacts
+/build/
