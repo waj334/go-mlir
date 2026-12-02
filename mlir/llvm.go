@@ -1,6 +1,7 @@
 package mlir
 
 /*
+#include <mlir-c/BuiltinAttributes.h>
 #include <mlir-c/Dialect/LLVM.h>
 #include <mlir-c/Target/LLVMIR.h>
 */
@@ -95,8 +96,11 @@ func NewLLVMDICompileUnitAttr(
 		_importedEntities = &UnwrapAttributeSlice(importedEntities)[0]
 	}
 
+	recId := C.mlirDistinctAttrCreate(id.Raw())
 	return LLVMDICompileUnitAttr{baseAttribute: baseAttribute(C.mlirLLVMDICompileUnitAttrGet(
 		ctx.Raw(),
+		recId,
+		C.bool(false),
 		id.Raw(),
 		C.uint32_t(sourceLanguage),
 		file.Raw(),
@@ -109,6 +113,12 @@ func NewLLVMDICompileUnitAttr(
 		C.intptr_t(len(importedEntities)),
 		_importedEntities,
 	))}
+}
+
+func NewLLVMDICompileUnitAttrRecSelf(recId AttributeLike) LLVMDICompileUnitAttr {
+	return LLVMDICompileUnitAttr{
+		baseAttribute: baseAttribute(C.mlirLLVMDICompileUnitAttrGetRecSelf(recId.Raw())),
+	}
 }
 
 func LLVMDICompileUnitAttrName() string {
