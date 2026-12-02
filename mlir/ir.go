@@ -196,6 +196,10 @@ func (d DialectRegistry) Raw() C.MlirDialectRegistry {
 	return C.MlirDialectRegistry(d)
 }
 
+func (d DialectRegistry) Ptr() unsafe.Pointer {
+	return unsafe.Pointer(d.Raw().ptr)
+}
+
 func (d DialectRegistry) IsNull() bool {
 	return bool(C.mlirDialectRegistryIsNull(d.Raw()))
 }

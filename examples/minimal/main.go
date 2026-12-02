@@ -1,6 +1,9 @@
 package main
 
-import "pkg.si-go.dev/go-mlir/mlir"
+import (
+	"pkg.si-go.dev/go-mlir/mlir"
+	"pkg.si-go.dev/go-mlir/mlir/registereverything"
+)
 
 func main() {
 	// Initialize MLIR.
@@ -9,7 +12,7 @@ func main() {
 
 	// Register dialects.
 	registry := mlir.NewDialectRegistry()
-	registry.RegisterAllDialects()
+	registereverything.RegisterAllDialects(registry)
 	ctx.AppendDialectRegistry(registry)
 	registry.Destroy()
 

@@ -25,7 +25,7 @@ ifndef LLVM_MK_INCLUDED
 LLVM_MK_INCLUDED := 1
 
 CMAKE_BUILD_TYPE ?= Debug
-LLVM_COMPONENTS  ?= all ARM AVR RISCV passes
+LLVM_COMPONENTS  ?= all passes
 
 _LLVM_INTREE_BUILD_DIR := $(ROOT_DIR)/build/$(CMAKE_BUILD_TYPE)/llvm-build
 
@@ -72,12 +72,15 @@ LLVM_CFLAGS := \
 # program (cgo's gcc invocation is C-mode by default).
 LLVM_CXX_STDLIB ?= -lstdc++
 
+LLVM_SYSTEM_LIBS := $(shell $(LLVM_CONFIG_EXECUTABLE) --system-libs)
+
 LLVM_LDFLAGS := \
 	$(shell $(LLVM_CONFIG_EXECUTABLE) --ldflags) \
 	-Wl,--start-group \
 	$(shell $(LLVM_CONFIG_EXECUTABLE) --libs $(LLVM_COMPONENTS)) \
 	-Wl,--end-group \
-	$(LLVM_CXX_STDLIB)
+	$(LLVM_CXX_STDLIB) \
+	$(LLVM_SYSTEM_LIBS)
 
 .PHONY: print-llvm
 print-llvm:

@@ -26,7 +26,7 @@ ifeq ($(OS),Windows_NT)
 	CXX ?= clang++
 	# NOTE: ld should be replaced with ld.lld directly on Windows since Go is dumb.
 else
-	APP_LDFLAGS += -lrt -ldl -lpthread -lm -lz -ltinfo -lzstd
+	APP_LDFLAGS += -lrt -ldl -lpthread -lm
 endif
 
 # Default in-tree LLVM source location (only used if the developer has one)
@@ -53,7 +53,7 @@ CGO_LDFLAGS += -Wl,--gc-sections \
 .PHONY: build example-minimal
 
 build:
-	CGO_CFLAGS="$(CGO_CFLAGS)" CGO_LDFLAGS="$(CGO_LDFLAGS)" go build ./mlir
+	CGO_CFLAGS="$(CGO_CFLAGS)" CGO_LDFLAGS="$(CGO_LDFLAGS)" go build ./mlir ./mlir/conversion ./mlir/registereverything
 
 example-minimal:
 	CGO_CFLAGS="$(CGO_CFLAGS)" CGO_LDFLAGS="$(CGO_LDFLAGS)" \
